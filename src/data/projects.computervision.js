@@ -6,7 +6,35 @@ import mask from "../assets/mask.jpg";
 import skin from "../assets/skin.jpg";
 import lane from "../assets/lane_seg.png";
 import plate from "../assets/plates.jpg";
+import penaltyPose from "../assets/penalty-pose.png";
+import spatialAudio from "../assets/spatial-audio.png";
+
 const CV_PROJECTS = [
+  {
+    title: "Penalty Kick Biomechanics on iOS",
+    meta: "Apple Vision, YOLO26, MediaPipe Pose, Core ML, Swift",
+    image: penaltyPose,
+    alt: "Concept illustration of a penalty kick with pose landmarks over the player's body",
+    bullets: [
+      "Benchmarked Apple Vision, YOLO26, and MediaPipe Pose for on-device analysis of penalty kicks.",
+      "Annotated kick videos and extracted joint angles and trunk alignment to train a classifier that assesses technique and flags movement errors.",
+      "Quantized the models and converted them to Core ML, meeting the 250 ms inference target with a model size below 10 MB.",
+      "Delivered the inference pipeline as a standalone Swift package for the engineering team to test end to end and integrate into the iOS app."
+    ],
+    links: [{ label: "Demo", href: "https://drive.google.com/file/d/1QySN8wB8d3q6F1oWY7GJkC9BS1aMNMln/view?usp=drive_link" }],
+  },
+  {
+    title: "Spatial Audio Navigation for Blind Users",
+    meta: "Quantized YOLO26, YOLO Depth, spatial audio, mobile accessibility",
+    image: spatialAudio,
+    alt: "Concept illustration of a cane user holding a phone, with a nearby bench outlined and a directional audio cue",
+    bullets: [
+      "Used a quantized YOLO26 model to detect objects in the phone camera's field of view.",
+      "Paired object detections with YOLO Depth estimates to locate nearby objects relative to the user.",
+      "Mapped object positions to 3D audio cues so blind users can hear where objects are in their surroundings."
+    ],
+    links: [{ label: "Demo", href: "https://drive.google.com/file/d/18MhX6rv4en-L0z0Ln2I0xoDFJAgfZ_NU/view?usp=sharing" }],
+  },
   {
     title: "Vehicle & License Plate Detection with YOLO26 + OCR",
     meta: "YOLO26, Computer Vision, OCR, ROI Filtering, FiftyOne",

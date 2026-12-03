@@ -6,6 +6,9 @@ import PUBLICATIONS from "../data/publications";
 import AWARDS from "../data/awards";
 import CERTIFICATES from "../data/certificates";
 
+const projectLists = import.meta.glob("../data/projects.*.js", { eager: true, import: "default" });
+const projectCount = Object.values(projectLists).reduce((total, projects) => total + projects.length, 0);
+
 function useCountUp(target, durationMs = 900) {
   const [value, setValue] = useState(0);
 
@@ -30,7 +33,7 @@ function useCountUp(target, durationMs = 900) {
 export default function Home() {
   const sectionIds = useMemo(
     () => [
-      { id: "top", label: "About" },      
+      { id: "about", label: "About" },
       { id: "education", label: "Education" },
       { id: "awards", label: "Awards" },
       { id: "publications", label: "Publications" },
@@ -39,11 +42,11 @@ export default function Home() {
     []
   );
 
-  const [active, setActive] = useState("top");
+  const [active, setActive] = useState("about");
   const refs = useRef({});
 
   const statYears = useCountUp(3);
-  const statProjects = useCountUp(17);
+  const statProjects = useCountUp(projectCount);
   const statDomains = useCountUp(4);
 
   // ✅ iPhone-safe smooth scroll (NO scrollIntoView)
@@ -51,15 +54,13 @@ export default function Home() {
     const el = refs.current[id];
     if (!el) return;
 
-    const headerOffset = 110; // mismo offset que tu navbar sticky
+    const headerOffset = (document.querySelector(".nav")?.offsetHeight ?? 0) + 12;
     const y = el.getBoundingClientRect().top + window.pageYOffset - headerOffset;
 
     // iOS friendly + clamp
     window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
 
-    // opcional: actualiza hash sin saltos raros
-    if (id !== "top") history.replaceState(null, "", `#${id}`);
-    else history.replaceState(null, "", window.location.pathname);
+    setActive(id);
   };
 
   useEffect(() => {
@@ -69,19 +70,25 @@ export default function Home() {
 
     if (els.length === 0) return;
 
-    const obs = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => (b.intersectionRatio ?? 0) - (a.intersectionRatio ?? 0))[0];
+    const header = document.querySelector(".nav");
+    const updateActive = () => {
+      const readingLine = (header?.offsetHeight ?? 0) + 16;
+      let current = els[0];
+      for (const section of els) {
+        if (section.getBoundingClientRect().top > readingLine) break;
+        current = section;
+      }
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      setActive(atBottom ? els[els.length - 1].id : current.id);
+    };
 
-        if (visible?.target?.id) setActive(visible.target.id);
-      },
-      { threshold: [0.2, 0.35, 0.5], rootMargin: "-18% 0px -60% 0px" }
-    );
-
-    els.forEach((el) => obs.observe(el));
-    return () => obs.disconnect();
+    updateActive();
+    window.addEventListener("scroll", updateActive, { passive: true });
+    window.addEventListener("resize", updateActive);
+    return () => {
+      window.removeEventListener("scroll", updateActive);
+      window.removeEventListener("resize", updateActive);
+    };
   }, [sectionIds]);
 
   return (
@@ -96,17 +103,14 @@ export default function Home() {
         <div className="tocGroup">
           <div className="tocGroupTitle">Contents</div>
 
-          {/* ✅ NOTE: en iPhone es más confiable si evitamos “ghost clicks”:
-              - touchAction: manipulation
-              - onPointerUp (iOS responde mejor que onClick en algunos casos)
-          */}
           {sectionIds.map((s) => (
             <button
               key={s.id}
               className={`tocItem toc-${s.id} ${active === s.id ? "active" : ""}`}
               type="button"
               style={{ touchAction: "manipulation" }} // ✅ iOS tap reliability
-              onPointerUp={() => scrollTo(s.id)}      // ✅ mejor que onClick en iOS
+              onClick={() => scrollTo(s.id)}
+              aria-current={active === s.id ? "location" : undefined}
             >
               {s.label}
             </button>
@@ -171,7 +175,7 @@ export default function Home() {
                 <div className="statLabel">Years in ML</div>
               </div>
               <div className="statCard">
-                <div className="statNum">{statProjects}+</div>
+                <div className="statNum">{statProjects}</div>
                 <div className="statLabel">Projects</div>
               </div>
               <div className="statCard">

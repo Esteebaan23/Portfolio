@@ -1,6 +1,12 @@
 /* ===== Theme tokens (auto: follows system) ===== */
 :root {
   --bg: #f7f8fb;
+  --light-backdrop:
+    radial-gradient(900px 380px at 12% 12%, var(--glow), transparent 55%),
+    radial-gradient(900px 380px at 88% 22%, rgba(255, 0, 200, 0.10), transparent 55%),
+    radial-gradient(1000px 420px at 50% 95%, rgba(0, 120, 255, 0.10), transparent 60%);
+  --backdrop: var(--light-backdrop);
+  --ink-backdrop: radial-gradient(ellipse 60rem 36rem at 65% 0, #101d2b, transparent 78%);
   --panel: rgba(255, 255, 255, 0.7);
   --text: #0b1020;
   --muted: rgba(11, 16, 32, 0.72);
@@ -16,7 +22,8 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #070a12;
-    --panel: rgba(12, 16, 30, 0.70);
+    --panel: #0d1320;
+    --backdrop: var(--ink-backdrop);
     --text: #eaf1ff;
     --muted: rgba(234, 241, 255, 0.72);
 
@@ -31,7 +38,8 @@
 /* Manual override (optional) */
 [data-theme="dark"] {
   --bg: #070a12;
-  --panel: rgba(12, 16, 30, 0.70);
+  --panel: #0d1320;
+  --backdrop: var(--ink-backdrop);
   --text: #eaf1ff;
   --muted: rgba(234, 241, 255, 0.72);
   --border: rgba(0, 255, 209, 0.38);
@@ -41,6 +49,7 @@
 }
 
 [data-theme="light"] {
+  --backdrop: var(--light-backdrop);
   --bg: #f7f8fb;
   --panel: rgba(255, 255, 255, 0.75);
   --text: #0b1020;
@@ -64,11 +73,9 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  background:
-    radial-gradient(900px 380px at 12% 12%, var(--glow), transparent 55%),
-    radial-gradient(900px 380px at 88% 22%, rgba(255, 0, 200, 0.10), transparent 55%),
-    radial-gradient(1000px 420px at 50% 95%, rgba(0, 120, 255, 0.10), transparent 60%),
-    var(--bg);
+  background-color: var(--bg);
+  background-image: var(--backdrop);
+  background-repeat: no-repeat;
   color: var(--text);
   font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
   line-height: 1.55;
@@ -843,13 +850,8 @@ a:hover { text-decoration: underline; }
 
   background: rgba(255,255,255,0.04);
 
-  /* borde blanco fluorescente */
-  border: 1px solid rgba(255,255,255,0.9);
-
-  box-shadow:
-    0 0 6px rgba(255,255,255,0.1),
-    0 0 16px rgba(255,255,255,0.1),
-    0 0 32px rgba(255,255,255,0.1);
+  border: 1px solid var(--section-color);
+  box-shadow: none;
 
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
@@ -865,25 +867,24 @@ a:hover { text-decoration: underline; }
 }
 */
 .btnGlow{
-  border: 2px solid rgba(255,255,255,0.9);
-
-  box-shadow:
-    0 0 8px rgba(255,255,255,0.1),
-    0 0 18px rgba(255,255,255,0.1),
-    0 0 35px rgba(255,255,255,0.1);
-
-  transition: all 0.2s ease;
+  border: 2px solid #61dc98;
+  background: #61dc98;
+  color: #10281b;
+  box-shadow: 0 3px 14px rgb(41 172 102 / 18%);
+  transition: background 150ms ease, box-shadow 150ms ease;
 }
 
 /* hover más brillante */
 
-.btnGlow:hover{
-  transform: translateY(-2px);
-
-  box-shadow:
-    0 0 12px rgba(255,255,255,0.3),
-    0 0 30px rgba(255,255,255,0.3),
-    0 0 60px rgba(255,255,255,0.3);
+.btnGlow:is(:hover, :active, :focus-visible){
+  background: #87edb5;
+  border-color: #87edb5;
+  box-shadow: 0 0 18px rgb(75 223 143 / 36%);
+  text-decoration: none;
+}
+.btnGlow:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
 }
 
 
@@ -978,9 +979,9 @@ a:hover { text-decoration: underline; }
 }
 
 .heroActions .btn{
-  min-width: 520px;
+  min-width: min(100%, 16rem);
   padding: 14px 28px;
-  font-weight: 600;
+  font-weight: 700;
   text-align: center;
 }
 
@@ -1030,10 +1031,10 @@ a:hover { text-decoration: underline; }
 
 .miniCard{
   grid-column: span 12;
-  border-radius: 16px;
+  border-radius: 12px;
   border: 1px solid var(--section-color, var(--border));
-  background: rgba(255,255,255,0.04);
-  padding: 14px 14px;
+  background: var(--panel);
+  padding: clamp(14px, 2vw, 20px);
 }
 
 @media (min-width: 900px){
@@ -1041,7 +1042,9 @@ a:hover { text-decoration: underline; }
 }
 
 .miniTitle{
-  font-weight: 800;
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: pretty;
   margin-bottom: 6px;
 }
 
@@ -1053,7 +1056,7 @@ a:hover { text-decoration: underline; }
 
 .miniText{
   color: var(--muted);
-  font-size: 14px;
+  font-size: 1rem;
   line-height: 1.6;
 }
 
@@ -1179,28 +1182,33 @@ a:hover { text-decoration: underline; }
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  border: 1px solid var(--border);
+  border: 1px solid #506989;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
-  background: rgba(255,255,255,0.04);
+  color: #d1dff1;
+  background: #152133;
   transition: all 0.25s ease;
 
   -webkit-tap-highlight-color: transparent;
 }
 
+.iconBtn:is(:hover, :focus-visible, :active){
+  background: #22354d;
+  border-color: #90aed2;
+  box-shadow: 0 0 12px rgb(122 158 204 / 28%);
+}
+.iconBtn:focus-visible{
+  outline: 2px solid #90aed2;
+  outline-offset: 3px;
+}
 @media (hover: hover) and (pointer: fine) {
   .iconBtn:hover{
-    background: rgba(255,255,255,0.08);
-    box-shadow: 0 0 14px var(--glow);
     transform: translateY(-2px);
   }
 }
 @media (hover: none) and (pointer: coarse) {
   .iconBtn:active{
-    background: rgba(255,255,255,0.08);
-    box-shadow: 0 0 14px var(--glow);
     transform: scale(0.99);
   }
 }
@@ -1305,7 +1313,7 @@ a:hover { text-decoration: underline; }
 
 /* ===== SECTION COLOR TOKENS ===== */
 #about{
-  --section-color: #f8f8f8;
+  --section-color: #75838e;
 }
 
 /* EDUCATION - Cyan */
@@ -1526,6 +1534,28 @@ body {
 }
 
 #top{ scroll-margin-top: 120px; }
+
+.toc {
+  --toc-line: color-mix(in srgb, var(--text) 24%, transparent);
+  border-color: var(--toc-line);
+}
+.toc .tocKicker { color: var(--muted); }
+.toc :is(.tocItem, .tocButtons .btn) {
+  --highlight: var(--toc-color, var(--domain-color));
+  border-color: var(--toc-line);
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
+}
+.toc .tocItem.active,
+.toc :is(.tocItem, .tocButtons .btn):is(:hover, :active, :focus-visible) {
+  background: color-mix(in srgb, var(--highlight) 13%, var(--bg));
+  border-color: var(--highlight);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--highlight) 42%, transparent);
+}
+.toc :is(.tocItem, .tocButtons .btn):active {
+  transition-duration: 0s;
+}
 
 @media (max-width: 980px){
   .toc{
